@@ -6,10 +6,10 @@
     <title>La Biblioteca Secreta del Palacio</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Cinzel, Cormorant Garamond, Pinyon Script -->
+    <!-- Google Fonts: Cinzel, Cormorant Garamond, Homemade Apple -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Homemade+Apple&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
@@ -40,7 +40,7 @@
 
         .font-cinzel { font-family: 'Cinzel', serif; }
         .font-serif-classic { font-family: 'Cormorant Garamond', serif; }
-        .font-script { font-family: 'Pinyon Script', cursive; }
+        .font-script { font-family: 'Homemade Apple', cursive; }
 
         /* =========================================================
            TEXTURA DE LIENZO, BARNIZ Y PINCELADAS (OVERLAY GLOBAL)
@@ -473,7 +473,7 @@
                 La Biblioteca Secreta
             </h1>
             <p class="font-serif-classic italic text-base sm:text-xl text-[#d1bfa1]/85 mt-3">
-                «Alguien ha dejado flores secas y notas secretas entre los volúmenes del despacho.»
+                «Ella dejaba pequeñas partes de sus días entre las páginas y confiaba en que su sol, tarde o temprano, terminaría encontrándolas.»
             </p>
 
             <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -485,6 +485,14 @@
                     <i data-lucide="book-open-check" class="w-4 h-4 text-[#dfbe78]"></i>
                     <span id="discovered-counter">Descubiertos: 0 / 26</span>
                 </div>
+                <button id="music-toggle-btn" onclick="toggleBackgroundMusic()" class="px-5 py-2.5 rounded-full font-cinzel text-xs tracking-[0.18em] text-[#dfbe78] border border-[#b89146]/45 bg-[#1b0f09]/85 hover:bg-[#2a170e] transition flex items-center gap-2 cursor-pointer uppercase">
+                    <i data-lucide="music" class="w-4 h-4 text-[#dfbe78]"></i>
+                    <span id="music-toggle-label">Música: Off</span>
+                </button>
+                <button id="add-book-btn" onclick="openAddBookModal()" class="hidden px-5 py-2.5 rounded-full font-cinzel text-xs tracking-[0.18em] text-[#e6c98a] border border-[#b89146]/65 bg-[#2a170e]/90 hover:bg-[#3a2013] transition flex items-center gap-2 cursor-pointer uppercase">
+                    <i data-lucide="plus" class="w-4 h-4 text-[#dfbe78]"></i>
+                    <span>Añadir libro</span>
+                </button>
                 <button id="backup-btn" onclick="openDataModal()" class="hidden px-5 py-2.5 rounded-full font-cinzel text-xs tracking-[0.18em] text-[#d1bfa1] border border-[#b89146]/45 bg-[#1b0f09]/80 hover:bg-[#2a170e] transition flex items-center gap-2 cursor-pointer uppercase">
                     <i data-lucide="archive" class="w-4 h-4 text-[#b89146]"></i>
                     <span>Respaldo</span>
@@ -572,6 +580,9 @@
                                     <button id="toggle-note-btn" onclick="toggleOverlay('note')" class="overlay-toolbar-btn px-2.5 py-1 rounded-full font-cinzel text-[9px] tracking-[0.12em] uppercase cursor-pointer">
                                         Ocultar nota
                                     </button>
+                                    <button onclick="resetOverlayPositionsAndVisibility()" class="overlay-toolbar-btn px-2.5 py-1 rounded-full font-cinzel text-[9px] tracking-[0.12em] uppercase cursor-pointer" title="Restablecer posición de flor y nota">
+                                        Restablecer
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -633,10 +644,17 @@
             </div>
 
             <div class="space-y-4 font-serif-classic">
-                <div>
-                    <label class="block text-xs font-cinzel tracking-widest text-[#b89146] mb-1">Libro seleccionado</label>
-                    <p id="editor-book-title" class="text-lg font-semibold text-[#f3e3c3]"></p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="editor-book-title-input" class="block text-xs font-cinzel tracking-widest text-[#b89146] mb-1">Título del libro</label>
+                        <input type="text" id="editor-book-title-input" class="w-full bg-[#0d0704] border border-[#b89146]/35 rounded px-3 py-2 text-[#f3e3c3] focus:outline-none focus:border-[#b89146]">
+                    </div>
+                    <div>
+                        <label for="editor-book-author-input" class="block text-xs font-cinzel tracking-widest text-[#b89146] mb-1">Autor (opcional)</label>
+                        <input type="text" id="editor-book-author-input" placeholder="Ej: Julio Cortázar" class="w-full bg-[#0d0704] border border-[#b89146]/35 rounded px-3 py-2 text-[#f3e3c3] focus:outline-none focus:border-[#b89146]">
+                    </div>
                 </div>
+                <p id="editor-book-title" class="hidden"></p>
 
                 <!-- Selector de hojas del libro -->
                 <div class="bg-[#0d0704] border border-[#b89146]/35 rounded p-3 flex flex-wrap items-center justify-between gap-2">
@@ -671,10 +689,10 @@
 
                 <!-- 2. Nota de Canva en PNG -->
                 <div>
-                    <label class="block text-xs font-cinzel tracking-widest text-[#b89146] mb-1.5">2. Nota de Canva en PNG (tu tipografía especial)</label>
+                    <label class="block text-xs font-cinzel tracking-widest text-[#b89146] mb-1.5">2. Nota de Canva en PNG (opcional)</label>
                     <div class="flex items-center gap-3">
                         <label class="flex-1 cursor-pointer bg-[#24150d] hover:bg-[#331e13] border border-dashed border-[#b89146]/55 rounded px-4 py-2 text-center text-sm text-[#d1bfa1] transition">
-                            <span>Subir nota de Canva PNG...</span>
+                            <span>Subir nota PNG...</span>
                             <input type="file" id="canva-note-upload" accept="image/png, image/webp, image/jpeg" class="hidden" onchange="handleCanvaNoteUpload(event)">
                         </label>
                         <button type="button" onclick="clearCanvaNoteImage()" class="px-3 py-2 rounded border border-red-900/60 bg-red-950/40 hover:bg-red-900/50 text-xs text-red-200 cursor-pointer">
@@ -686,48 +704,104 @@
 
                 <!-- 3. Flor seca en PNG -->
                 <div>
-                    <label class="block text-xs font-cinzel tracking-widest text-[#b89146] mb-1.5">3. Flor seca en PNG (fondo transparente)</label>
+                    <label class="block text-xs font-cinzel tracking-widest text-[#b89146] mb-1.5">3. Flor seca en PNG (opcional)</label>
                     <div class="flex items-center gap-3">
                         <label class="flex-1 cursor-pointer bg-[#24150d] hover:bg-[#331e13] border border-dashed border-[#b89146]/55 rounded px-4 py-2 text-center text-sm text-[#d1bfa1] transition">
-                            <span>Subir flor seca PNG...</span>
+                            <span>Subir flor PNG...</span>
                             <input type="file" id="flower-upload" accept="image/png, image/webp, image/jpeg" class="hidden" onchange="handleFlowerUpload(event)">
                         </label>
                         <button type="button" onclick="clearFlowerImage()" class="px-3 py-2 rounded border border-red-900/60 bg-red-950/40 hover:bg-red-900/50 text-xs text-red-200 cursor-pointer">
-                            Restaurar
+                            Quitar
                         </button>
                     </div>
                     <p id="flower-upload-status" class="text-xs italic text-[#d1bfa1]/70 mt-1"></p>
                 </div>
 
-                <!-- 4. Frase / cita del libro -->
+                <!-- 4. Número de página -->
                 <div>
-                    <label for="editor-quote" class="block text-xs font-cinzel tracking-widest text-[#b89146] mb-1">4. Frase o cita del libro (estilo manuscrito iluminado)</label>
-                    <textarea id="editor-quote" rows="3" placeholder="Escribe la cita del libro..." class="w-full bg-[#0d0704] border border-[#b89146]/35 rounded px-3 py-2 text-[#f3e3c3] focus:outline-none focus:border-[#b89146]"></textarea>
+                    <label for="editor-page" class="block text-xs font-cinzel tracking-widest text-[#b89146] mb-1">Número de página / etiqueta</label>
+                    <input type="text" id="editor-page" placeholder="Ej: Página 42" class="w-full bg-[#0d0704] border border-[#b89146]/35 rounded px-3 py-2 text-[#f3e3c3] focus:outline-none focus:border-[#b89146]">
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label for="editor-page" class="block text-xs font-cinzel tracking-widest text-[#b89146] mb-1">Número de página</label>
-                        <input type="text" id="editor-page" placeholder="Ej: Página 142" class="w-full bg-[#0d0704] border border-[#b89146]/35 rounded px-3 py-2 text-[#f3e3c3] focus:outline-none focus:border-[#b89146]">
-                    </div>
-                    <div>
-                        <label for="editor-signature" class="block text-xs font-cinzel tracking-widest text-[#b89146] mb-1">Firma o fecha (opcional)</label>
-                        <input type="text" id="editor-signature" placeholder="Ej: — A medianoche." class="w-full bg-[#0d0704] border border-[#b89146]/35 rounded px-3 py-2 text-[#f3e3c3] focus:outline-none focus:border-[#b89146]">
-                    </div>
+                <!-- 5. Frase del libro -->
+                <div>
+                    <label for="editor-quote" class="block text-xs font-cinzel tracking-widest text-[#b89146] mb-1">Frase o cita del libro</label>
+                    <textarea id="editor-quote" rows="3" placeholder="Escribe la cita que aparecerá en la página..." class="w-full bg-[#0d0704] border border-[#b89146]/35 rounded px-3 py-2 text-[#f3e3c3] focus:outline-none focus:border-[#b89146]"></textarea>
                 </div>
 
+                <!-- 6. Nota escrita -->
                 <div>
-                    <label for="editor-note" class="block text-xs font-cinzel tracking-widest text-[#b89146] mb-1">Nota escrita (opcional si no subes PNG de Canva)</label>
-                    <textarea id="editor-note" rows="3" placeholder="Texto de respaldo si no hay imagen de Canva..." class="w-full bg-[#0d0704] border border-[#b89146]/35 rounded px-3 py-2 text-[#f3e3c3] focus:outline-none focus:border-[#b89146]"></textarea>
+                    <label for="editor-note" class="block text-xs font-cinzel tracking-widest text-[#b89146] mb-1">Nota escrita (si no usas PNG de Canva)</label>
+                    <textarea id="editor-note" rows="3" placeholder="Escribe el mensaje secreto..." class="w-full bg-[#0d0704] border border-[#b89146]/35 rounded px-3 py-2 text-[#f3e3c3] focus:outline-none focus:border-[#b89146]"></textarea>
+                </div>
+
+                <!-- 7. Firma -->
+                <div>
+                    <label for="editor-signature" class="block text-xs font-cinzel tracking-widest text-[#b89146] mb-1">Firma</label>
+                    <input type="text" id="editor-signature" placeholder="Ej: — Con devoción silenciosa." class="w-full bg-[#0d0704] border border-[#b89146]/35 rounded px-3 py-2 text-[#f3e3c3] focus:outline-none focus:border-[#b89146]">
+                </div>
+            </div>
+
+            <div class="mt-6 flex items-center justify-between gap-3 pt-4 border-t border-[#b89146]/20">
+                <button type="button" onclick="deleteCurrentBook()" class="px-3 py-2 rounded border border-red-900/60 bg-red-950/40 hover:bg-red-900/50 text-xs font-cinzel tracking-wider text-red-200 cursor-pointer">
+                    Eliminar libro
+                </button>
+                <div class="flex items-center gap-3">
+                    <button onclick="closeEditorModal()" class="px-4 py-2 rounded font-cinzel text-xs tracking-wider text-[#d1bfa1] hover:text-white cursor-pointer">
+                        Cancelar
+                    </button>
+                    <button onclick="saveBookEdits()" class="btn-brass-wax px-6 py-2 rounded font-cinzel text-xs tracking-wider text-[#f3e3c3] cursor-pointer">
+                        Guardar cambios
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL PARA AÑADIR NUEVO LIBRO (MODO AUTOR)
+         ========================================== -->
+    <div id="add-book-modal" class="fixed inset-0 z-[65] hidden items-center justify-center p-4 bg-black/88 backdrop-blur-md">
+        <div class="bg-[#160d08] border border-[#b89146]/55 rounded-lg max-w-md w-full p-6 shadow-2xl text-[#e6c98a]">
+            <div class="flex items-center justify-between border-b border-[#b89146]/25 pb-3 mb-4">
+                <h3 class="font-cinzel text-lg tracking-wider flex items-center gap-2">
+                    <i data-lucide="book-plus" class="w-5 h-5 text-[#b89146]"></i>
+                    <span>Añadir Nuevo Volumen</span>
+                </h3>
+                <button onclick="closeAddBookModal()" class="text-[#d1bfa1] hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4 font-serif-classic">
+                <div>
+                    <label for="new-book-title" class="block text-xs font-cinzel tracking-widest text-[#b89146] mb-1">Título del libro *</label>
+                    <input type="text" id="new-book-title" placeholder="Ej: El retrato de Dorian Gray" class="w-full bg-[#0d0704] border border-[#b89146]/35 rounded px-3 py-2 text-[#f3e3c3] focus:outline-none focus:border-[#b89146]">
+                </div>
+                <div>
+                    <label for="new-book-author" class="block text-xs font-cinzel tracking-widest text-[#b89146] mb-1">Autor (opcional)</label>
+                    <input type="text" id="new-book-author" placeholder="Ej: Oscar Wilde" class="w-full bg-[#0d0704] border border-[#b89146]/35 rounded px-3 py-2 text-[#f3e3c3] focus:outline-none focus:border-[#b89146]">
+                </div>
+                <div>
+                    <label for="new-book-color" class="block text-xs font-cinzel tracking-widest text-[#b89146] mb-1">Color del lomo</label>
+                    <select id="new-book-color" class="w-full bg-[#0d0704] border border-[#b89146]/35 rounded px-3 py-2 text-[#f3e3c3] focus:outline-none focus:border-[#b89146]">
+                        <option value="linear-gradient(90deg, #3b0f13, #661c22, #26090c)">Sangre de buey (Burdeos)</option>
+                        <option value="linear-gradient(90deg, #162319, #293f2d, #0f1811)">Verde bosque envejecido</option>
+                        <option value="linear-gradient(90deg, #121824, #222e42, #0b0f17)">Azul noche</option>
+                        <option value="linear-gradient(90deg, #694c19, #a67c32, #4d3610)">Oro viejo / Ocre</option>
+                        <option value="linear-gradient(90deg, #3b2817, #614327, #26190e)">Cuero nogal / Siena</option>
+                        <option value="linear-gradient(90deg, #251d2e, #41324f, #18131f)">Ciruela oscuro</option>
+                        <option value="linear-gradient(90deg, #191a1d, #2d3036, #101114)">Carbón antiguo</option>
+                    </select>
                 </div>
             </div>
 
             <div class="mt-6 flex items-center justify-end gap-3 pt-4 border-t border-[#b89146]/20">
-                <button onclick="closeEditorModal()" class="px-4 py-2 rounded font-cinzel text-xs tracking-wider text-[#d1bfa1] hover:text-white cursor-pointer">
+                <button onclick="closeAddBookModal()" class="px-4 py-2 rounded font-cinzel text-xs tracking-wider text-[#d1bfa1] hover:text-white cursor-pointer">
                     Cancelar
                 </button>
-                <button onclick="saveBookEdits()" class="btn-brass-wax px-6 py-2 rounded font-cinzel text-xs tracking-wider text-[#f3e3c3] cursor-pointer">
-                    Guardar cambios
+                <button onclick="createNewBook()" class="btn-brass-wax px-6 py-2 rounded font-cinzel text-xs tracking-wider text-[#f3e3c3] cursor-pointer">
+                    Añadir a la estantería
                 </button>
             </div>
         </div>
@@ -770,6 +844,9 @@
     <!-- Notificación Toast -->
     <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] hidden px-5 py-2.5 rounded-full bg-[#3a1216] border border-[#b89146]/75 text-[#f3e3c3] font-cinzel text-xs tracking-wider shadow-2xl"></div>
 
+    <!-- Audio ambiental (sube tu archivo como musica.mp3 junto a index.html en GitHub) -->
+    <audio id="bg-music" src="./musica.mp3" loop preload="auto"></audio>
+
     <script>
         // Los 26 libros exactos con pigmentos de óleo (sombra tostada, siena, sangre de buey, oro viejo, oliva oscuro, carbón)
         // y dimensiones/inclinaciones variadas para lograr una estantería orgánica pintada a mano.
@@ -808,6 +885,7 @@
 
         const STORAGE_KEY = 'palace_library_notes_v1';
         const DISCOVERED_KEY = 'palace_library_discovered_v1';
+        const BOOKS_KEY = 'palace_library_books_v1';
         const defaultFlowerSVG = `
             <svg viewBox="0 0 180 240" class="w-full h-full pressed-flower-img" xmlns="http://www.w3.org/2000/svg" aria-label="Flor seca ilustrada">
                 <g fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -838,8 +916,10 @@
                 </g>
             </svg>
         `;
+        let books = [];
         let customData = {};
         let discoveredIds = [];
+        let mysteryMode = true;
         let currentBookId = null;
         let currentSpread = 1;
         let currentPageIndex = 0;
@@ -851,6 +931,27 @@
         let authorMode = false;
         let secretClickCount = 0;
         let secretClickTimer = null;
+        let isMusicPlaying = false;
+
+        function toggleBackgroundMusic() {
+            const audio = document.getElementById('bg-music');
+            const label = document.getElementById('music-toggle-label');
+            if (!audio || !label) return;
+
+            if (isMusicPlaying) {
+                audio.pause();
+                isMusicPlaying = false;
+                label.textContent = 'Música: Off';
+            } else {
+                audio.volume = 0.45;
+                audio.play().then(() => {
+                    isMusicPlaying = true;
+                    label.textContent = 'Música: On';
+                }).catch(() => {
+                    showToast('Sube un archivo llamado musica.mp3 a tu GitHub para activar la música.');
+                });
+            }
+        }
 
         function handleSecretTitleClick() {
             secretClickCount++;
@@ -870,8 +971,10 @@
         function updateAuthorModeUI() {
             const backupBtn = document.getElementById('backup-btn');
             const editBtn = document.getElementById('edit-book-btn');
+            const addBtn = document.getElementById('add-book-btn');
             if (backupBtn) backupBtn.classList.toggle('hidden', !authorMode);
             if (editBtn) editBtn.classList.toggle('hidden', !authorMode);
+            if (addBtn) addBtn.classList.toggle('hidden', !authorMode);
         }
 
         function spawnDustMotes() {
@@ -892,12 +995,46 @@
 
         function loadCustomData() {
             try {
+                const savedBooks = localStorage.getItem(BOOKS_KEY);
+                books = savedBooks ? JSON.parse(savedBooks) : [...defaultBooks];
                 const saved = localStorage.getItem(STORAGE_KEY);
                 if (saved) customData = JSON.parse(saved);
                 const disc = localStorage.getItem(DISCOVERED_KEY);
                 if (disc) discoveredIds = JSON.parse(disc);
             } catch (e) {
                 console.error("Error cargando datos:", e);
+                books = [...defaultBooks];
+            }
+        }
+
+        function saveBooksToStorage() {
+            try {
+                localStorage.setItem(BOOKS_KEY, JSON.stringify(books));
+            } catch (e) {
+                console.error("Error guardando lista de libros:", e);
+            }
+        }
+
+        async function cargarDatosDesdeGitHub() {
+            try {
+                const response = await fetch('./datos.json?v=' + Date.now());
+                if (!response.ok) return;
+                const datos = await response.json();
+                if (!datos || typeof datos !== 'object') return;
+
+                if (Array.isArray(datos.books) && datos.books.length > 0) {
+                    books = datos.books;
+                    saveBooksToStorage();
+                }
+                if (datos.customData && typeof datos.customData === 'object') {
+                    customData = { ...customData, ...datos.customData };
+                    saveCustomDataToStorage();
+                } else if (!datos.books && !datos.customData) {
+                    customData = { ...customData, ...datos };
+                    saveCustomDataToStorage();
+                }
+            } catch (e) {
+                console.log("Sin datos.json remoto; usando almacenamiento local.");
             }
         }
 
@@ -912,13 +1049,14 @@
         function updateDiscoveredCounter() {
             const el = document.getElementById('discovered-counter');
             if (el) {
-                el.textContent = `Descubiertos: ${discoveredIds.length} / ${defaultBooks.length}`;
+                el.textContent = `Descubiertos: ${discoveredIds.length} / ${books.length}`;
             }
         }
 
         function openRandomBook() {
-            const randomIndex = Math.floor(Math.random() * defaultBooks.length);
-            openBook(defaultBooks[randomIndex].id);
+            if (!books.length) return;
+            const randomIndex = Math.floor(Math.random() * books.length);
+            openBook(books[randomIndex].id);
         }
 
         function saveCustomDataToStorage() {
@@ -930,7 +1068,7 @@
         }
 
         function getBookData(id) {
-            const base = defaultBooks.find(b => b.id === id);
+            const base = books.find(b => b.id === id) || books[0];
             const saved = customData[id] || {};
             const defaultPage = {
                 page: saved.page || `Página ${35 + (id * 7) % 180}`,
@@ -968,29 +1106,32 @@
             row2.innerHTML = '';
             row3.innerHTML = '';
 
-            defaultBooks.forEach((book, idx) => {
+            const perRow = Math.max(9, Math.ceil(books.length / 3));
+
+            books.forEach((book, idx) => {
                 const isDiscovered = discoveredIds.includes(book.id);
+                const showTitle = !mysteryMode || isDiscovered;
                 const s = customData[book.id];
                 const hasCustom = s && (s.note || s.quote || s.flowerImage || s.coverImage || s.canvaNoteImage);
                 const spine = document.createElement('div');
                 spine.className = 'oil-spine shrink-0';
-                spine.style.background = book.color;
-                spine.style.width = `${book.w}px`;
-                spine.style.height = `${book.h}px`;
-                spine.style.transform = `rotate(${book.tilt}deg)`;
-                spine.title = isDiscovered ? book.title : `Volumen ${book.id} (sin descubrir)`;
+                spine.style.background = book.color || "linear-gradient(90deg, #3b0f13, #661c22, #26090c)";
+                spine.style.width = `${book.w || 50}px`;
+                spine.style.height = `${book.h || 218}px`;
+                spine.style.transform = `rotate(${book.tilt || 0}deg)`;
+                spine.title = showTitle ? (book.author ? `${book.title} — ${book.author}` : book.title) : `Volumen ${book.id} (sin descubrir)`;
                 spine.onclick = () => openBook(book.id);
 
-                const displayTitle = isDiscovered ? book.title : '· · ·';
+                const displayTitle = showTitle ? book.title : '· · ·';
                 spine.innerHTML = `
                     <span class="text-[9px] text-[#dfbe78]/70 select-none">${isDiscovered ? '✦' : (hasCustom ? '◇' : '·')}</span>
-                    <span class="spine-title text-xs ${isDiscovered ? '' : 'opacity-45'}">${displayTitle}</span>
+                    <span class="spine-title text-xs ${showTitle ? '' : 'opacity-45'}">${displayTitle}</span>
                     <span class="font-cinzel text-[9px] text-[#dfbe78]/65 select-none">${book.id}</span>
                 `;
 
-                if (idx < 9) {
+                if (idx < perRow) {
                     row1.appendChild(spine);
-                } else if (idx < 18) {
+                } else if (idx < perRow * 2) {
                     row2.appendChild(spine);
                 } else {
                     row3.appendChild(spine);
@@ -1258,6 +1399,10 @@
             editorPageIndex = Math.min(currentPageIndex, editorPagesDraft.length - 1);
 
             document.getElementById('editor-book-title').textContent = data.title;
+            const titleInput = document.getElementById('editor-book-title-input');
+            const authorInput = document.getElementById('editor-book-author-input');
+            if (titleInput) titleInput.value = data.title || '';
+            if (authorInput) authorInput.value = data.author || '';
             document.getElementById('cover-upload-status').textContent = data.coverImage
                 ? "Portada real cargada actualmente."
                 : "Usando portada vintage por defecto.";
@@ -1330,6 +1475,14 @@
         function saveBookEdits() {
             if (!currentBookId) return;
             const prevSpread = currentSpread;
+            const titleInput = document.getElementById('editor-book-title-input');
+            const authorInput = document.getElementById('editor-book-author-input');
+            const targetBook = books.find(b => b.id === currentBookId);
+            if (targetBook && titleInput && titleInput.value.trim()) {
+                targetBook.title = titleInput.value.trim();
+                targetBook.author = authorInput ? authorInput.value.trim() : '';
+                saveBooksToStorage();
+            }
             syncEditorDraftFromInputs();
             const firstPage = editorPagesDraft[0] || {};
             customData[currentBookId] = {
@@ -1354,6 +1507,67 @@
             showToast(`Guardadas ${editorPagesDraft.length} hoja(s) correctamente.`);
         }
 
+        function openAddBookModal() {
+            document.getElementById('new-book-title').value = '';
+            document.getElementById('new-book-author').value = '';
+            const modal = document.getElementById('add-book-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAddBookModal() {
+            const modal = document.getElementById('add-book-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function createNewBook() {
+            const title = document.getElementById('new-book-title').value.trim();
+            if (!title) {
+                showToast("Escribe el título del libro primero.");
+                return;
+            }
+            const author = document.getElementById('new-book-author').value.trim();
+            const color = document.getElementById('new-book-color').value;
+            const nextId = books.length > 0 ? Math.max(...books.map(b => b.id)) + 1 : 1;
+
+            books.push({
+                id: nextId,
+                title,
+                author,
+                color,
+                w: 48 + (nextId % 14),
+                h: 208 + (nextId % 28),
+                tilt: parseFloat((((nextId % 5) - 2) * 0.3).toFixed(1))
+            });
+            saveBooksToStorage();
+            renderBookshelves();
+            closeAddBookModal();
+            showToast(`«${title}» añadido a la estantería ✦`);
+        }
+
+        function deleteCurrentBook() {
+            if (!currentBookId) return;
+            if (books.length <= 1) {
+                showToast("Debe quedar al menos 1 libro en la biblioteca.");
+                return;
+            }
+            const idx = books.findIndex(b => b.id === currentBookId);
+            if (idx === -1) return;
+            const removedTitle = books[idx].title;
+            books.splice(idx, 1);
+            delete customData[currentBookId];
+            discoveredIds = discoveredIds.filter(id => id !== currentBookId);
+            saveBooksToStorage();
+            saveCustomDataToStorage();
+            saveDiscoveredToStorage();
+            renderBookshelves();
+            closeEditorModal();
+            closeBookModal();
+            currentBookId = null;
+            showToast(`«${removedTitle}» eliminado de la estantería.`);
+        }
+
         function openDataModal() {
             const modal = document.getElementById('data-modal');
             modal.classList.remove('hidden');
@@ -1368,6 +1582,7 @@
 
         function exportData() {
             const payload = {
+                books,
                 customData,
                 discoveredIds
             };
@@ -1375,10 +1590,10 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'biblioteca_del_palacio_notas.json';
+            a.download = 'datos.json';
             a.click();
             URL.revokeObjectURL(url);
-            showToast("Respaldo y progreso descargados con éxito.");
+            showToast("datos.json descargado. Súbelo a tu GitHub.");
         }
 
         function importData(event) {
@@ -1388,19 +1603,23 @@
             reader.onload = function(e) {
                 try {
                     const imported = JSON.parse(e.target.result);
+                    if (imported && Array.isArray(imported.books) && imported.books.length > 0) {
+                        books = imported.books;
+                        saveBooksToStorage();
+                    }
                     if (imported && imported.customData) {
                         customData = { ...customData, ...imported.customData };
                         if (Array.isArray(imported.discoveredIds)) {
                             discoveredIds = Array.from(new Set([...discoveredIds, ...imported.discoveredIds]));
                             saveDiscoveredToStorage();
                         }
-                    } else {
+                    } else if (imported && !imported.books) {
                         customData = { ...customData, ...imported };
                     }
                     saveCustomDataToStorage();
                     renderBookshelves();
                     closeDataModal();
-                    showToast("Notas y progreso importados correctamente.");
+                    showToast("Notas y libros importados correctamente.");
                 } catch (err) {
                     showToast("El archivo JSON no es válido.");
                 }
@@ -1454,9 +1673,9 @@
                 noteBtn.textContent = 'Ocultar nota';
             }
         }
-
-        function init() {
+        async function init() {
             loadCustomData();
+            await cargarDatosDesdeGitHub();
             spawnDustMotes();
             renderBookshelves();
             updateAuthorModeUI();
