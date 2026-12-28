@@ -6,10 +6,10 @@
     <title>La Biblioteca Secreta del Palacio</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Cinzel, Cormorant Garamond, Homemade Apple -->
+    <!-- Google Fonts: Cinzel, Cormorant Garamond, Special Elite (máquina de escribir) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Homemade+Apple&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
@@ -40,7 +40,7 @@
 
         .font-cinzel { font-family: 'Cinzel', serif; }
         .font-serif-classic { font-family: 'Cormorant Garamond', serif; }
-        .font-script { font-family: 'Homemade Apple', cursive; }
+        .font-script { font-family: 'Special Elite', 'Courier New', monospace; }
 
         /* =========================================================
            TEXTURA DE LIENZO, BARNIZ Y PINCELADAS (OVERLAY GLOBAL)
@@ -861,6 +861,22 @@
     <!-- Notificación Toast -->
     <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] hidden px-5 py-2.5 rounded-full bg-[#3a1216] border border-[#b89146]/75 text-[#f3e3c3] font-cinzel text-xs tracking-wider shadow-2xl"></div>
 
+    <!-- Modal de confirmación anti-accidentes (sin usar confirm()) -->
+    <div id="leave-confirm-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+        <div class="bg-[#160d08] border border-[#b89146]/65 rounded-lg max-w-sm w-full p-6 shadow-2xl text-center text-[#e6c98a]">
+            <h3 class="font-cinzel text-base tracking-wider mb-2">Cambios sin guardar</h3>
+            <p class="font-serif-classic text-sm text-[#d1bfa1] mb-5">Tienes cambios pendientes. ¿Seguro que quieres salir y perderlos?</p>
+            <div class="flex items-center justify-center gap-3">
+                <button onclick="resolveLeaveConfirm(false)" class="btn-brass-wax px-5 py-2 rounded font-cinzel text-xs tracking-wider text-[#f3e3c3] cursor-pointer">
+                    Seguir editando
+                </button>
+                <button onclick="resolveLeaveConfirm(true)" class="px-4 py-2 rounded border border-red-900/60 bg-red-950/50 hover:bg-red-900/60 font-cinzel text-xs tracking-wider text-red-200 cursor-pointer">
+                    Salir
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Audio ambiental (sube tu archivo como musica.mp3 junto a index.html en GitHub) -->
     <audio id="bg-music" src="./musica.mp3" loop preload="auto"></audio>
 
@@ -1517,15 +1533,47 @@
             modal.classList.remove('flex');
         }
 
-        function handleCoverUpload(event) {
+        // Compresor automático: reduce el peso de portadas, flores y notas (conserva transparencia en WebP/PNG)
+        function compressImageFile(file, maxSize, quality) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxSize || h > maxSize) {
+                            if (w > h) {
+                                h = Math.round((h * maxSize) / w);
+                                w = maxSize;
+                            } else {
+                                w = Math.round((w * maxSize) / h);
+                                h = maxSize;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        const isTransparent = file.type === 'image/png' || file.type === 'image/webp';
+                        const mime = isTransparent ? 'image/webp' : 'image/jpeg';
+                        const compressed = canvas.toDataURL(mime, quality);
+                        resolve(compressed.length < e.target.result.length ? compressed : e.target.result);
+                    };
+                    img.onerror = () => resolve(e.target.result);
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleCoverUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                pendingCoverBase64 = e.target.result;
-                document.getElementById('cover-upload-status').textContent = `Nueva portada lista: ${file.name}`;
-            };
-            reader.readAsDataURL(file);
+            document.getElementById('cover-upload-status').textContent = 'Optimizando portada...';
+            pendingCoverBase64 = await compressImageFile(file, 900, 0.8);
+            document.getElementById('cover-upload-status').textContent = `Nueva portada lista (optimizada): ${file.name}`;
         }
 
         function clearCoverImage() {
@@ -1534,15 +1582,12 @@
             document.getElementById('cover-upload-status').textContent = "Se usará la portada vintage por defecto al guardar.";
         }
 
-        function handleCanvaNoteUpload(event) {
+        async function handleCanvaNoteUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                pendingCanvaNoteBase64 = e.target.result;
-                document.getElementById('canva-note-upload-status').textContent = `Nueva nota de Canva lista: ${file.name}`;
-            };
-            reader.readAsDataURL(file);
+            document.getElementById('canva-note-upload-status').textContent = 'Optimizando nota...';
+            pendingCanvaNoteBase64 = await compressImageFile(file, 1000, 0.82);
+            document.getElementById('canva-note-upload-status').textContent = `Nueva nota de Canva lista (optimizada): ${file.name}`;
         }
 
         function clearCanvaNoteImage() {
@@ -1551,15 +1596,12 @@
             document.getElementById('canva-note-upload-status').textContent = "Se usará la nota de texto por defecto al guardar.";
         }
 
-        function handleFlowerUpload(event) {
+        async function handleFlowerUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                pendingFlowerBase64 = e.target.result;
-                document.getElementById('flower-upload-status').textContent = `Nueva flor lista: ${file.name}`;
-            };
-            reader.readAsDataURL(file);
+            document.getElementById('flower-upload-status').textContent = 'Optimizando flor...';
+            pendingFlowerBase64 = await compressImageFile(file, 800, 0.82);
+            document.getElementById('flower-upload-status').textContent = `Nueva flor lista (optimizada): ${file.name}`;
         }
 
         function clearFlowerImage() {
@@ -1719,21 +1761,86 @@
             showToast("Encabezado guardado correctamente ✦");
         }
 
-        function exportData() {
+        // Comprime un string base64 existente para reducir el peso final de datos.json
+        function compressBase64String(dataUrl, maxSize, quality) {
+            return new Promise((resolve) => {
+                if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+                    return resolve(dataUrl);
+                }
+                const img = new Image();
+                img.onload = function() {
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxSize || h > maxSize) {
+                        if (w > h) {
+                            h = Math.round((h * maxSize) / w);
+                            w = maxSize;
+                        } else {
+                            w = Math.round((w * maxSize) / h);
+                            h = maxSize;
+                        }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    const isTransparent = dataUrl.startsWith('data:image/png') || dataUrl.startsWith('data:image/webp');
+                    const mime = isTransparent ? 'image/webp' : 'image/jpeg';
+                    const compressed = canvas.toDataURL(mime, quality);
+                    resolve(compressed.length < dataUrl.length ? compressed : dataUrl);
+                };
+                img.onerror = () => resolve(dataUrl);
+                img.src = dataUrl;
+            });
+        }
+
+        async function exportData() {
+            showToast("Optimizando imágenes para GitHub (< 25 MB)...");
+            const optimizedCustomData = {};
+
+            for (const [bookId, entry] of Object.entries(customData)) {
+                if (!entry || typeof entry !== 'object') continue;
+                const copy = { ...entry };
+                if (copy.coverImage) {
+                    copy.coverImage = await compressBase64String(copy.coverImage, 850, 0.78);
+                }
+                if (copy.flowerImage) {
+                    copy.flowerImage = await compressBase64String(copy.flowerImage, 700, 0.8);
+                }
+                if (copy.canvaNoteImage) {
+                    copy.canvaNoteImage = await compressBase64String(copy.canvaNoteImage, 900, 0.8);
+                }
+                if (Array.isArray(copy.pages)) {
+                    const newPages = [];
+                    for (const p of copy.pages) {
+                        newPages.push({
+                            ...p,
+                            flowerImage: p.flowerImage ? await compressBase64String(p.flowerImage, 700, 0.8) : null,
+                            canvaNoteImage: p.canvaNoteImage ? await compressBase64String(p.canvaNoteImage, 900, 0.8) : null
+                        });
+                    }
+                    copy.pages = newPages;
+                }
+                optimizedCustomData[bookId] = copy;
+            }
+
             const payload = {
                 header: headerData,
                 books,
-                customData,
+                customData: optimizedCustomData,
                 discoveredIds
             };
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const jsonText = JSON.stringify(payload, null, 2);
+            const sizeMB = (new Blob([jsonText]).size / (1024 * 1024)).toFixed(2);
+            const blob = new Blob([jsonText], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
             a.download = 'datos.json';
             a.click();
             URL.revokeObjectURL(url);
-            showToast("datos.json descargado. Súbelo a tu GitHub.");
+            showToast(`datos.json listo (${sizeMB} MB). Súbelo a tu GitHub.`);
         }
 
         function importData(event) {
@@ -1819,6 +1926,64 @@
             }
         }
 
+        // =========================================================
+        // PROTECCIÓN ANTI-ACCIDENTES (MÓVIL + ESCRITORIO)
+        // =========================================================
+        function hasUnsavedChanges() {
+            const editorModal = document.getElementById('editor-modal');
+            const addModal = document.getElementById('add-book-modal');
+            const headerModal = document.getElementById('header-editor-modal');
+            return (editorModal && !editorModal.classList.contains('hidden')) ||
+                   (addModal && !addModal.classList.contains('hidden')) ||
+                   (headerModal && !headerModal.classList.contains('hidden'));
+        }
+
+        window.addEventListener('beforeunload', (e) => {
+            if (hasUnsavedChanges()) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+
+        let leaveConfirmCallback = null;
+        function openLeaveConfirm(cb) {
+            leaveConfirmCallback = cb;
+            const modal = document.getElementById('leave-confirm-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+        function resolveLeaveConfirm(shouldLeave) {
+            const modal = document.getElementById('leave-confirm-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+            if (shouldLeave && typeof leaveConfirmCallback === 'function') {
+                leaveConfirmCallback();
+            }
+            leaveConfirmCallback = null;
+        }
+
+        history.pushState({ page: 'library' }, '', location.href);
+        window.addEventListener('popstate', () => {
+            if (hasUnsavedChanges()) {
+                history.pushState({ page: 'library' }, '', location.href);
+                openLeaveConfirm(() => {
+                    closeEditorModal();
+                    closeAddBookModal();
+                    closeHeaderEditorModal();
+                });
+            } else {
+                const bookModal = document.getElementById('book-modal');
+                if (bookModal && !bookModal.classList.contains('hidden')) {
+                    history.pushState({ page: 'library' }, '', location.href);
+                    closeBookModal();
+                }
+            }
+        });
+
         async function init() {
             loadCustomData();
             await cargarDatosDesdeGitHub();
@@ -1834,61 +1999,6 @@
         }
 
         window.addEventListener('DOMContentLoaded', init);
-    </script>
-
-    <script>
-        // --- PROTECCIÓN ANTI-ACCIDENTES REAL PARA CELULAR ---
-        let hayCambiosSinGuardar = false;
-
-        function activarEscudoAtras() {
-            if (!hayCambiosSinGuardar) {
-                hayCambiosSinGuardar = true;
-                try { history.pushState({ protegido: true }, ''); } catch (_) {}
-            }
-        }
-
-        document.addEventListener('input', (e) => {
-            if (e.target.matches('#editor-modal input, #editor-modal textarea, #editor-modal select, #add-book-modal input, #add-book-modal select, #header-editor-modal input, #header-editor-modal textarea')) {
-                activarEscudoAtras();
-            }
-        });
-
-        document.addEventListener('change', (e) => {
-            if (e.target.matches('#editor-modal input[type="file"]')) {
-                activarEscudoAtras();
-            }
-        });
-
-        // Intercepta el botón o gesto "atrás" del celular
-        window.addEventListener('popstate', () => {
-            if (hayCambiosSinGuardar) {
-                const salir = confirm('Tienes cambios sin guardar. ¿Seguro que quieres salir y perderlos?');
-                if (!salir) {
-                    try { history.pushState({ protegido: true }, ''); } catch (_) {}
-                } else {
-                    hayCambiosSinGuardar = false;
-                    history.back();
-                }
-            }
-        });
-
-        // Apaga la alerta cuando guardas o exportas
-        document.addEventListener('click', (e) => {
-            const btn = e.target.closest('button');
-            if (!btn) return;
-            const txt = (btn.innerText || '').toLowerCase();
-            if (txt.includes('guardar') || txt.includes('exportar') || txt.includes('añadir a la estantería')) {
-                hayCambiosSinGuardar = false;
-            }
-        });
-
-        // Aviso al recargar o cerrar la pestaña
-        window.addEventListener('beforeunload', (e) => {
-            if (hayCambiosSinGuardar) {
-                e.preventDefault();
-                e.returnValue = '';
-            }
-        });
     </script>
 </body>
 </html>
