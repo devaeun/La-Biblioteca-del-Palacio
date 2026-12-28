@@ -182,7 +182,6 @@
             pointer-events: none;
             border-radius: 3px 3px 1px 1px;
             background: 
-                /* Bandas doradas superiores e inferiores */
                 linear-gradient(180deg, 
                     transparent 0%, transparent 11%, 
                     rgba(205, 165, 82, 0.55) 11.8%, rgba(92, 62, 22, 0.65) 13%, transparent 13.8%,
@@ -190,14 +189,12 @@
                     transparent 82%, rgba(205, 165, 82, 0.42) 82.8%, transparent 83.8%,
                     transparent 85.5%, rgba(205, 165, 82, 0.6) 86.3%, rgba(75, 48, 16, 0.7) 87.8%, transparent 88.6%
                 ),
-                /* Textura de pinceladas verticales */
                 repeating-linear-gradient(90deg, 
                     rgba(0,0,0,0.16) 0px, transparent 2px, rgba(255,220,165,0.06) 4px, transparent 6px
                 );
             opacity: 0.92;
         }
 
-        /* Al pasar el cursor, el libro sale ligeramente hacia adelante y atrapa la luz dorada */
         .oil-spine:hover {
             transform: translateY(-16px) translateX(-2px) scale(1.06) rotate(0deg) !important;
             z-index: 30;
@@ -277,7 +274,6 @@
             transform-style: preserve-3d;
         }
 
-        /* Hoja 1 (Portada) que gira hacia la izquierda como un libro real */
         .folio-cover-leaf {
             z-index: 30;
             box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
@@ -309,7 +305,6 @@
             box-shadow: inset 0 0 50px rgba(85, 52, 22, 0.42);
         }
 
-        /* Elementos superpuestos arrastrables (Flor seca y Nota de Canva) */
         .draggable-overlay {
             position: absolute;
             cursor: grab;
@@ -355,16 +350,6 @@
             box-shadow:
                 inset 0 0 40px rgba(0, 0, 0, 0.85),
                 0 14px 36px rgba(0, 0, 0, 0.7);
-        }
-
-        .parchment-page-left {
-            background-color: var(--parchment);
-            background-image: 
-                radial-gradient(ellipse at 30% 35%, rgba(255, 248, 225, 0.65) 0%, transparent 70%),
-                linear-gradient(to left, rgba(65, 38, 18, 0.45) 0%, rgba(110, 72, 34, 0.14) 7%, transparent 20%);
-            color: var(--ink);
-            border-radius: 3px 0 0 3px;
-            box-shadow: inset 0 0 55px rgba(110, 74, 34, 0.32);
         }
 
         .parchment-page-right {
@@ -438,7 +423,6 @@
             transform: rotate(0deg) scale(1.015);
         }
 
-        /* Responsive scrollbar */
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: #0b0604; }
         ::-webkit-scrollbar-thumb { background: #3f2818; border-radius: 4px; }
@@ -538,7 +522,7 @@
                         <div class="ornate-border flex-1 p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden">
                             
                             <!-- Encabezado y frase -->
-                            <div class="relative z-10">
+                            <div class="relative z-10 overflow-y-auto max-h-[410px] pr-1">
                                 <div class="flex items-center justify-between text-[10px] font-cinzel tracking-[0.22em] text-[#5e3f23]/80 uppercase mb-3">
                                     <span id="modal-book-title-left"></span>
                                     <span id="modal-page-number"></span>
@@ -594,11 +578,8 @@
 
                     <!-- PÁGINA 1 (TAPA / PORTADA): Gira en 3D como una hoja real -->
                     <div id="folio-cover-leaf" class="folio-sheet folio-cover-leaf">
-                        <!-- Cara frontal: Portada del libro ocupando todo el frente -->
                         <div class="folio-face relative overflow-hidden velvet-cover-mount">
-                            <div id="cover-display-container" class="absolute inset-0 w-full h-full flex items-center justify-center">
-                                <!-- Portada subida ocupando el 100% o portada vintage por defecto -->
-                            </div>
+                            <div id="cover-display-container" class="absolute inset-0 w-full h-full flex items-center justify-center"></div>
                             <div class="relative z-10 h-full w-full flex flex-col justify-between p-5 bg-gradient-to-t from-black/80 via-transparent to-black/45 pointer-events-none">
                                 <div class="font-cinzel text-[10px] tracking-[0.28em] text-[#dfbe78] uppercase text-center drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
                                     Volumen <span id="modal-book-number">I</span> · Biblioteca Real
@@ -617,7 +598,6 @@
                             </div>
                         </div>
 
-                        <!-- Cara trasera de la hoja al voltear -->
                         <div class="folio-face folio-face-back flex items-center justify-center">
                             <span class="font-cinzel text-xs tracking-[0.35em] text-[#5e3f23]/30 uppercase -rotate-90">Ex Libris</span>
                         </div>
@@ -660,7 +640,6 @@
                 </div>
                 <p id="editor-book-title" class="hidden"></p>
 
-                <!-- Selector de hojas del libro -->
                 <div class="bg-[#0d0704] border border-[#b89146]/35 rounded p-3 flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
                         <span class="text-xs font-cinzel tracking-widest text-[#b89146]">Hoja:</span>
@@ -676,7 +655,6 @@
                     </div>
                 </div>
 
-                <!-- 1. Portada real del libro -->
                 <div>
                     <label class="block text-xs font-cinzel tracking-widest text-[#b89146] mb-1.5">1. Portada real del libro (JPG/PNG/WEBP)</label>
                     <div class="flex items-center gap-3">
@@ -691,7 +669,6 @@
                     <p id="cover-upload-status" class="text-xs italic text-[#d1bfa1]/70 mt-1"></p>
                 </div>
 
-                <!-- 2. Nota de Canva en PNG -->
                 <div>
                     <label class="block text-xs font-cinzel tracking-widest text-[#b89146] mb-1.5">2. Nota de Canva en PNG (opcional)</label>
                     <div class="flex items-center gap-3">
@@ -706,7 +683,6 @@
                     <p id="canva-note-upload-status" class="text-xs italic text-[#d1bfa1]/70 mt-1"></p>
                 </div>
 
-                <!-- 3. Flor seca en PNG -->
                 <div>
                     <label class="block text-xs font-cinzel tracking-widest text-[#b89146] mb-1.5">3. Flor seca en PNG (opcional)</label>
                     <div class="flex items-center gap-3">
@@ -721,25 +697,21 @@
                     <p id="flower-upload-status" class="text-xs italic text-[#d1bfa1]/70 mt-1"></p>
                 </div>
 
-                <!-- 4. Número de página -->
                 <div>
                     <label for="editor-page" class="block text-xs font-cinzel tracking-widest text-[#b89146] mb-1">Número de página / etiqueta</label>
                     <input type="text" id="editor-page" placeholder="Ej: Página 42" class="w-full bg-[#0d0704] border border-[#b89146]/35 rounded px-3 py-2 text-[#f3e3c3] focus:outline-none focus:border-[#b89146]">
                 </div>
 
-                <!-- 5. Frase del libro -->
                 <div>
                     <label for="editor-quote" class="block text-xs font-cinzel tracking-widest text-[#b89146] mb-1">Frase o cita del libro</label>
                     <textarea id="editor-quote" rows="3" placeholder="Escribe la cita que aparecerá en la página..." class="w-full bg-[#0d0704] border border-[#b89146]/35 rounded px-3 py-2 text-[#f3e3c3] focus:outline-none focus:border-[#b89146]"></textarea>
                 </div>
 
-                <!-- 6. Nota escrita -->
                 <div>
                     <label for="editor-note" class="block text-xs font-cinzel tracking-widest text-[#b89146] mb-1">Nota escrita (si no usas PNG de Canva)</label>
                     <textarea id="editor-note" rows="3" placeholder="Escribe el mensaje secreto..." class="w-full bg-[#0d0704] border border-[#b89146]/35 rounded px-3 py-2 text-[#f3e3c3] focus:outline-none focus:border-[#b89146]"></textarea>
                 </div>
 
-                <!-- 7. Firma -->
                 <div>
                     <label for="editor-signature" class="block text-xs font-cinzel tracking-widest text-[#b89146] mb-1">Firma</label>
                     <input type="text" id="editor-signature" placeholder="Ej: — Con devoción silenciosa." class="w-full bg-[#0d0704] border border-[#b89146]/35 rounded px-3 py-2 text-[#f3e3c3] focus:outline-none focus:border-[#b89146]">
@@ -893,45 +865,100 @@
     <audio id="bg-music" src="./musica.mp3" loop preload="auto"></audio>
 
     <script>
-        // Los 26 libros exactos con pigmentos de óleo (sombra tostada, siena, sangre de buey, oro viejo, oliva oscuro, carbón)
-        // y dimensiones/inclinaciones variadas para lograr una estantería orgánica pintada a mano.
+        // Los 26 libros definitivos con sus autores, colores de óleo y citas precargadas de datos.json
         const defaultBooks = [
-            { id: 1, title: "Rayuela", color: "linear-gradient(90deg, #2d0d11, #4e1a20, #230a0c)", w: 54, h: 224, tilt: -0.6 },
-            { id: 2, title: "Cien sonetos de amor", color: "linear-gradient(90deg, #422910, #754c1c, #2f1d0b)", w: 46, h: 210, tilt: 0.4 },
-            { id: 3, title: "Buscando a Alaska", color: "linear-gradient(90deg, #162319, #293f2d, #0f1811)", w: 50, h: 218, tilt: 0 },
-            { id: 4, title: "Besar a un ángel", color: "linear-gradient(90deg, #251d2e, #41324f, #18131f)", w: 48, h: 205, tilt: -1.1 },
-            { id: 5, title: "Ana Karenina", color: "linear-gradient(90deg, #3b0f13, #661c22, #26090c)", w: 62, h: 236, tilt: 0.2 },
-            { id: 6, title: "East of Eden", color: "linear-gradient(90deg, #1c2416, #324026, #13180f)", w: 56, h: 228, tilt: 0 },
-            { id: 7, title: "White Nights", color: "linear-gradient(90deg, #121824, #222e42, #0b0f17)", w: 44, h: 198, tilt: 1.3 },
-            { id: 8, title: "La selección (saga)", color: "linear-gradient(90deg, #694c19, #a67c32, #4d3610)", w: 58, h: 232, tilt: -0.3 },
-            { id: 9, title: "Animal Farm", color: "linear-gradient(90deg, #261c14, #403022, #18110c)", w: 44, h: 202, tilt: 0.5 },
+            { id: 1, title: "Rayuela", author: "Julio Cortázar", color: "linear-gradient(90deg, #2d0d11, #4e1a20, #230a0c)", w: 54, h: 224, tilt: -0.6 },
+            { id: 2, title: "Cien sonetos de amor", author: "Pablo Neruda", color: "linear-gradient(90deg, #422910, #754c1c, #2f1d0b)", w: 46, h: 210, tilt: 0.4 },
+            { id: 3, title: "Buscando a Alaska", author: "John Green", color: "linear-gradient(90deg, #162319, #293f2d, #0f1811)", w: 50, h: 218, tilt: 0 },
+            { id: 4, title: "Besar a un ángel", author: "Susan Elizabeth Phillips", color: "linear-gradient(90deg, #251d2e, #41324f, #18131f)", w: 48, h: 205, tilt: -1.1 },
+            { id: 5, title: "Ana Karenina", author: "León Tolstói", color: "linear-gradient(90deg, #3b0f13, #661c22, #26090c)", w: 62, h: 236, tilt: 0.2 },
+            { id: 6, title: "East of Eden", author: "John Steinbeck", color: "linear-gradient(90deg, #1c2416, #324026, #13180f)", w: 56, h: 228, tilt: 0 },
+            { id: 7, title: "White Nights", author: "Fiódor Dostoyevski", color: "linear-gradient(90deg, #121824, #222e42, #0b0f17)", w: 44, h: 198, tilt: 1.3 },
+            { id: 8, title: "La selección", author: "Kiera Cass", color: "linear-gradient(90deg, #694c19, #a67c32, #4d3610)", w: 58, h: 232, tilt: -0.3 },
 
-            // Fila central (incluye tonos dorados y ocre que atrapan la luz de la vela como en la pintura)
-            { id: 10, title: "The Stranger", color: "linear-gradient(90deg, #191a1d, #2d3036, #101114)", w: 46, h: 214, tilt: -0.4 },
-            { id: 11, title: "The Song of Achilles", color: "linear-gradient(90deg, #7a5c22, #ba9242, #574016)", w: 54, h: 230, tilt: 0.3 },
-            { id: 12, title: "Normal People", color: "linear-gradient(90deg, #16222c, #283c4c, #0e161d)", w: 46, h: 208, tilt: 0 },
-            { id: 13, title: "Frankenstein", color: "linear-gradient(90deg, #172419, #2c402f, #0f1810)", w: 56, h: 234, tilt: -0.8 },
-            { id: 14, title: "En llamas", color: "linear-gradient(90deg, #4f1d10, #8a341c, #361209)", w: 52, h: 222, tilt: 0.6 },
-            { id: 15, title: "1984", color: "linear-gradient(90deg, #211616, #382525, #140d0d)", w: 50, h: 216, tilt: 0 },
-            { id: 16, title: "Nada", color: "linear-gradient(90deg, #2b231d, #45382e, #1a1511)", w: 44, h: 200, tilt: -1.4 },
-            { id: 17, title: "Por qué fracasan los países", color: "linear-gradient(90deg, #3b2817, #614327, #26190e)", w: 60, h: 238, tilt: 0.2 },
-            { id: 18, title: "Les Misérables", color: "linear-gradient(90deg, #161c29, #28334a, #0e121a)", w: 64, h: 242, tilt: 0 },
+            { id: 9, title: "The Stranger", author: "Albert Camus", color: "linear-gradient(90deg, #191a1d, #2d3036, #101114)", w: 46, h: 214, tilt: -0.4 },
+            { id: 10, title: "The Song of Achilles", author: "Madeline Miller", color: "linear-gradient(90deg, #7a5c22, #ba9242, #574016)", w: 54, h: 230, tilt: 0.3 },
+            { id: 11, title: "Normal People", author: "Sally Rooney", color: "linear-gradient(90deg, #16222c, #283c4c, #0e161d)", w: 46, h: 208, tilt: 0 },
+            { id: 12, title: "Frankenstein", author: "Mary Shelley", color: "linear-gradient(90deg, #172419, #2c402f, #0f1810)", w: 56, h: 234, tilt: -0.8 },
+            { id: 13, title: "En llamas", author: "Suzanne Collins", color: "linear-gradient(90deg, #4f1d10, #8a341c, #361209)", w: 52, h: 222, tilt: 0.6 },
+            { id: 14, title: "1984", author: "George Orwell", color: "linear-gradient(90deg, #211616, #382525, #140d0d)", w: 50, h: 216, tilt: 0 },
+            { id: 15, title: "Nada", author: "Carmen Laforet", color: "linear-gradient(90deg, #2b231d, #45382e, #1a1511)", w: 44, h: 200, tilt: -1.4 },
+            { id: 16, title: "Por qué fracasan los países", author: "Daron Acemoglu y James A. Robinson", color: "linear-gradient(90deg, #3b2817, #614327, #26190e)", w: 60, h: 238, tilt: 0.2 },
+            { id: 17, title: "Les Misérables", author: "Victor Hugo", color: "linear-gradient(90deg, #161c29, #28334a, #0e121a)", w: 64, h: 242, tilt: 0 },
 
-            // Fila inferior
-            { id: 19, title: "Divina Comedia", color: "linear-gradient(90deg, #3e0f12, #6e1a20, #29090b)", w: 60, h: 235, tilt: 0.4 },
-            { id: 20, title: "En el nombre de la madre", color: "linear-gradient(90deg, #2c1722, #4d283b, #1c0e15)", w: 48, h: 212, tilt: -0.5 },
-            { id: 21, title: "Fahrenheit 451", color: "linear-gradient(90deg, #52210e, #8c3c19, #381508)", w: 46, h: 206, tilt: 0.8 },
-            { id: 22, title: "Mal de amores", color: "linear-gradient(90deg, #42141c, #702330, #2b0c12)", w: 52, h: 220, tilt: 0 },
-            { id: 23, title: "Jane Eyre", color: "linear-gradient(90deg, #182620, #2b4238, #0e1713)", w: 58, h: 232, tilt: -0.6 },
-            { id: 24, title: "La mecánica del corazón", color: "linear-gradient(90deg, #331618, #592629, #210e0f)", w: 48, h: 210, tilt: 0.3 },
-            { id: 25, title: "Ensayo sobre la lucidez", color: "linear-gradient(90deg, #2f2a1f, #4d4533, #1f1b14)", w: 54, h: 224, tilt: 0 },
-            { id: 26, title: "Another Person", color: "linear-gradient(90deg, #181a26, #2b2f45, #0f1018)", w: 48, h: 214, tilt: -0.9 }
+            { id: 18, title: "Divina Comedia", author: "Dante Alighieri", color: "linear-gradient(90deg, #3e0f12, #6e1a20, #29090b)", w: 60, h: 235, tilt: 0.4 },
+            { id: 19, title: "Fahrenheit 451", author: "Ray Bradbury", color: "linear-gradient(90deg, #52210e, #8c3c19, #381508)", w: 46, h: 206, tilt: 0.8 },
+            { id: 20, title: "Mal de amores", author: "Ángeles Mastretta", color: "linear-gradient(90deg, #42141c, #702330, #2b0c12)", w: 52, h: 220, tilt: 0 },
+            { id: 21, title: "Jane Eyre", author: "Charlotte Brontë", color: "linear-gradient(90deg, #182620, #2b4238, #0e1713)", w: 58, h: 232, tilt: -0.6 },
+            { id: 22, title: "La mecánica del corazón", author: "Mathias Malzieu", color: "linear-gradient(90deg, #331618, #592629, #210e0f)", w: 48, h: 210, tilt: 0.3 },
+            { id: 23, title: "Ensayo sobre la lucidez", author: "José Saramago", color: "linear-gradient(90deg, #2f2a1f, #4d4533, #1f1b14)", w: 54, h: 224, tilt: 0 },
+            { id: 24, title: "La Elegida", author: "Kiera Cass", color: "linear-gradient(90deg, #2c1722, #4d283b, #1c0e15)", w: 48, h: 212, tilt: -0.5 },
+            { id: 25, title: "La élite", author: "Kiera Cass", color: "linear-gradient(90deg, #181a26, #2b2f45, #0f1018)", w: 48, h: 214, tilt: -0.9 },
+            { id: 26, title: "Cumbres borrascosas", author: "Emily Brontë", color: "linear-gradient(90deg, #261c14, #403022, #18110c)", w: 52, h: 220, tilt: 0.5 }
         ];
+
+        const preloadedQuotes = {
+            1: "Me miras, de cerca me miras, cada vez más de cerca y entonces jugamos al cíclope, nos miramos cada vez más de cerca y nuestros ojos se agrandan, se acercan entre sí, se superponen y los cíclopes se miran, respirando confundidos, las bocas se encuentran y luchan tibiamente, mordiéndose con los labios, apoyando apenas la lengua en los dientes, jugando en sus recintos donde un aire pesado va y viene con un perfume viejo y un silencio. Entonces mis manos buscan hundirse en tu pelo, acariciar lentamente la profundidad de tu pelo mientras nos besamos como si tuviéramos la boca llena de flores o de peces, de movimientos vivos, de fragancia oscura. Y si nos mordemos el dolor es dulce, y si nos ahogamos en un breve y terrible absorber simultáneo del aliento, esa instantánea muerte es bella. Y hay una sola saliva y un solo sabor a fruta madura, y yo te siento temblar contra mí como una luna en el agua.",
+            2: "No te amo como si fueras rosa de sal, topacio\no flecha de claveles que propagan el fuego:\nte amo como se aman ciertas cosas oscuras,\nsecretamente, entre la sombra y el alma.\nTe amo como la planta que no florece y lleva\ndentro de sí, escondida, la luz de aquellas flores,\ny gracias a tu amor vive oscuro en mi cuerpo\nel apretado aroma que ascendió de la tierra.\nTe amo sin saber cómo, ni cuándo, ni de dónde,\nte amo directamente sin problemas ni orgullo:\nasí te amo porque no sé amar de otra manera,\nsino así de este modo en que no soy ni eres,\ntan cerca que tu mano sobre mi pecho es mía,\ntan cerca que se cierran tus ojos con mi sueño.",
+            3: "— ¡Dios mío!, no quiero ser de esas personas que se sientan y hablan de lo que van a hacer. Simplemente voy a hacerlo. Imaginar el futuro es una especie de nostalgia.\n— ¿Qué? — pregunté.\n— Te pasas toda la vida encerrado en el laberinto pensando en cómo escapar de ahí y lo fabuloso que será; imaginar ese futuro te mantiene con vida, pero nunca escapas. Solo utilizas el futuro para huir del presente.",
+            4: "Creciste protegida, Daisy, pero yo lo hice de la manera más cruda. Mucho más cruda de lo que puedas imaginar. Cuando creces así, tienes que aprender a protegerte de alguna manera, tienes que aferrarte a algo que impida que te conviertas en una bestia. En mi caso fue el orgullo. Nunca me doblego. Jamás…",
+            5: "Estaba furioso con todos ellos por su intromisión, simplemente porque sentía en su alma que todos ellos tenían razón. Sentía que el amor que lo unía a Anna no era un impulso pasajero, que se desvanecería, como las intrigas mundanas, sin dejar más rastro en la vida de ninguno de los dos que recuerdos agradables o desagradables. Sentía todo el tormento de su propia situación y la de ella, toda la dificultad que suponía para ellos, tan expuestos a la vista de todo el mundo, ocultar su amor, mentir y engañar; y mentir, engañar, fingir y pensar continuamente en los demás, cuando la pasión que los unía era tan intensa que ambos se olvidaban de todo lo demás excepto de su amor.",
+            6: "Se necesita mucho coraje para defender verdades inaceptables para nuestros tiempos",
+            7: "Hay en mí tan poca vida real, los momentos como éste, como el de ahora, son para mí tan raros que me es imposible no repetirlos en mis sueños. Voy a soñar con usted toda la noche, toda la semana, todo el año. Mañana vendré aquí sin falta, aquí mismo, a este mismo sitio, a esta misma hora, y seré feliz recordando el día de hoy. Este sitio ya me es querido",
+            8: "Maxon bajó sus labios hasta los míos y me dio un beso apenas perceptible.\nSu timidez me hizo sentir hermosa. Sin decir palabra, comprendí lo emocionado que estaba por ese momento, pero también lo asustado que se sentía al mismo tiempo. Y más allá de todo eso, intuí que me adoraba.\nAsí que esto era lo que se sentía al ser una dama.",
+            9: "Y, tras otro silencio, murmuró algo sobre que yo era raro, que me amaba por eso. Pero yo sé que un día me odiará por las mismas razones.",
+            10: "Nos abrazamos y pensé en cuántas noches había permanecido despierto en esta habitación, amándolo en silencio.",
+            11: "Es curioso cómo tomas decisiones porque te gusta alguien... y de repente tu vida cambia por completo.",
+            12: "Nos han sobrevenido grandes desgracias, pero aferrémonos a lo que nos queda y transmitamos nuestro amor por aquellos que hemos perdido a aquellos que aún viven.",
+            13: "— Entonces, ¿Qué hacemos con los pocos días que nos quedan?\n— Solo quiero pasar cada minuto del resto de mis días contigo.",
+            14: "La confesión no es traición. Lo que digas o hagas no importa; solo importan los sentimientos. Si pudieran hacer que dejara de amarte, esa sería la verdadera traición.",
+            15: "Un escalofrío me recorrió el cuerpo tan sólo con la idea de cuántas personas diferentes puede haber en una sola persona.",
+            16: "Se puede trasladar a una persona una fábrica, pero no se la puede obligar a pensar y a tener buenas ideas amenazándolas con la muerte.",
+            17: "Ser ciego y ser amado, es, en este mundo en que nada hay completo, una de las formas más extrañamente perfectas de la felicidad.",
+            18: "Amor, ch'al cor gentile ratto s'apprende\nprese costui de la bella persona\nche mi fu tolta; e 'l modo ancor m'offende.\nAmor, che a nullo amato amar perdona,\nMi prese del costui piacer sì forte,\nChe, come vedi, ancor non m'abbandona...\n\n\"El amor, que rápidamente detiene el dulce corazón,\nse apoderó de él con mi hermosa forma\nque me fue arrebatada, de una manera que todavía me duele.\nEl amor, que ningún amado perdona amar,\nme tomó con tal deleite en él\nque, como ves, todavía no me abandona...\"",
+            19: "Todo el mundo debe dejar algo atrás cuando muere... Un hijo, un libro, un cuadro... O un jardín plantado. Algo que tu mano haya tocado de alguna manera para que tu alma tenga adónde ir cuando mueras, y cuando la gente mire ese árbol o esa flor que plantaste, tú estés ahí.",
+            20: "Daniel se despidió para salir con Milagros, pero pasada la media noche volvió a la Casa de la Estrella. Abrió el portón con una llave que le prestó su tía. Sin hacer ruido subió las escaleras, cruzó la estancia y empujó despacio la puerta del cuarto en que dormía Emilia.\n-Cásate conmigo -le dijo desnudándose para entrar en su cama.\n-¿Cuántas veces? -le contestó Emilia sacándose el camisón por la cabeza.\n-Muchas -pidió Daniel mientras ella lo guiaba hacia su cuerpo en la oscuridad.",
+            21: "A veces tengo una extraña sensación con respecto a ti, especialmente cuando estás cerca, como ahora: es como si tuviera un hilo bajo mis costillas izquierdas, atado de forma firme e inextricable a otro hilo similar situado en la parte correspondiente de tu pequeño cuerpo. Y si ese río caudaloso, y esos doscientos kilómetros de tierra que nos separan, se rompen, me temo que ese lazo de comunión se romperá; y entonces tengo la inquietante sensación de que empezaré a sangrar por dentro.",
+            22: "Te amo torcidamente porque mi corazón ha sido desquiciado desde el nacimiento. Los médicos me dieron instrucciones estrictas de no enamorarme: mi frágil corazón de relojería nunca sobreviviría. Pero cuando me diste una dosis de amor tan poderosa - mucho más allá de mis sueños más salvajes - que me sentía capaz de enfrentar cualquier cosa por ti, decidí poner mi vida en tus manos.",
+            23: "Nacemos, y en ese momento es como si hubiéramos firmado un pacto para toda la vida.. puede llegar el día en que nos preguntemos: ¿Quién ha firmado esto por mí?",
+            24: "América, mi amor, eres la luz del sol que se filtra entre los árboles. Eres la risa que rompe la tristeza. Eres la brisa en un día de guerra. Eres la claridad en medio de la confusión.\nNo eres el mundo, pero eres todo lo que hace que el mundo sea bueno. Sin ti, mi vida seguiría existiendo, pero eso sería todo lo que lograría.\nDijiste que para que las cosas salieran bien, uno de nosotros tendría que dar un salto de fe. Creo que he descubierto el abismo que debo saltar, y espero encontrarte esperándome al otro lado.\nTe amo, América.\nTuyo para siempre,\nMaxon.",
+            25: "No es que yo mejorara su mundo. Era como si yo fuera su mundo. No fue una explosión; no fueron fuegos artificiales. Fue un fuego que ardía lentamente desde dentro hacia afuera.",
+            26: "Sea cual sea la composición de nuestras almas, la suya y la mía son iguales."
+        };
 
         const STORAGE_KEY = 'palace_library_notes_v1';
         const DISCOVERED_KEY = 'palace_library_discovered_v1';
         const BOOKS_KEY = 'palace_library_books_v1';
         const HEADER_KEY = 'palace_library_header_v1';
+
+        const defaultCustomData = {
+            "1": { "page": "Página 42", "quote": preloadedQuotes[1], "note": "", "signature": "", "flowerImage": null, "canvaNoteImage": null },
+            "2": { "page": "Página 49", "quote": preloadedQuotes[2], "note": "", "signature": "", "flowerImage": null, "canvaNoteImage": null },
+            "3": { "page": "Página 56", "quote": preloadedQuotes[3], "note": "", "signature": "", "flowerImage": null, "canvaNoteImage": null },
+            "4": { "page": "Página 63", "quote": preloadedQuotes[4], "note": "", "signature": "", "flowerImage": null, "canvaNoteImage": null },
+            "5": { "page": "Página 70", "quote": preloadedQuotes[5], "note": "", "signature": "", "flowerImage": null, "canvaNoteImage": null },
+            "6": { "page": "Página 77", "quote": preloadedQuotes[6], "note": "", "signature": "", "flowerImage": null, "canvaNoteImage": null },
+            "7": { "page": "Página 84", "quote": preloadedQuotes[7], "note": "", "signature": "", "flowerImage": null, "canvaNoteImage": null },
+            "8": { "page": "Página 91", "quote": preloadedQuotes[8], "note": "", "signature": "", "flowerImage": null, "canvaNoteImage": null },
+            "9": { "page": "Página 98", "quote": preloadedQuotes[9], "note": "", "signature": "", "flowerImage": null, "canvaNoteImage": null },
+            "10": { "page": "Página 105", "quote": preloadedQuotes[10], "note": "", "signature": "", "flowerImage": null, "canvaNoteImage": null },
+            "11": { "page": "Página 112", "quote": preloadedQuotes[11], "note": "", "signature": "", "flowerImage": null, "canvaNoteImage": null },
+            "12": { "page": "Página 119", "quote": preloadedQuotes[12], "note": "", "signature": "", "flowerImage": null, "canvaNoteImage": null },
+            "13": { "page": "Página 126", "quote": preloadedQuotes[13], "note": "", "signature": "", "flowerImage": null, "canvaNoteImage": null },
+            "14": { "page": "Página 133", "quote": preloadedQuotes[14], "note": "", "signature": "", "flowerImage": null, "canvaNoteImage": null },
+            "15": { "page": "Página 140", "quote": preloadedQuotes[15], "note": "", "signature": "", "flowerImage": null, "canvaNoteImage": null },
+            "16": { "page": "Página 147", "quote": preloadedQuotes[16], "note": "", "signature": "", "flowerImage": null, "canvaNoteImage": null },
+            "17": { "page": "Página 154", "quote": preloadedQuotes[17], "note": "", "signature": "", "flowerImage": null, "canvaNoteImage": null },
+            "18": { "page": "Página 161", "quote": preloadedQuotes[18], "note": "", "signature": "", "flowerImage": null, "canvaNoteImage": null },
+            "19": { "page": "Página 168", "quote": preloadedQuotes[19], "note": "", "signature": "", "flowerImage": null, "canvaNoteImage": null },
+            "20": { "page": "Página 175", "quote": preloadedQuotes[20], "note": "", "signature": "", "flowerImage": null, "canvaNoteImage": null },
+            "21": { "page": "Página 182", "quote": preloadedQuotes[21], "note": "", "signature": "", "flowerImage": null, "canvaNoteImage": null },
+            "22": { "page": "Página 189", "quote": preloadedQuotes[22], "note": "", "signature": "", "flowerImage": null, "canvaNoteImage": null },
+            "23": { "page": "Página 196", "quote": preloadedQuotes[23], "note": "", "signature": "", "flowerImage": null, "canvaNoteImage": null },
+            "24": { "page": "Página 203", "quote": preloadedQuotes[24], "note": "", "signature": "", "flowerImage": null, "canvaNoteImage": null },
+            "25": { "page": "Página 210", "quote": preloadedQuotes[25], "note": "", "signature": "", "flowerImage": null, "canvaNoteImage": null },
+            "26": { "page": "Página 37", "quote": preloadedQuotes[26], "note": "", "signature": "", "flowerImage": null, "canvaNoteImage": null }
+        };
         const defaultHeader = {
             eyebrow: "Archivos Privados de Su Alteza",
             title: "La Biblioteca Secreta",
@@ -941,16 +968,13 @@
         const defaultFlowerSVG = `
             <svg viewBox="0 0 180 240" class="w-full h-full pressed-flower-img" xmlns="http://www.w3.org/2000/svg" aria-label="Flor seca ilustrada">
                 <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-                    <!-- Tallo y hojas secas -->
                     <path d="M90 225 C88 185, 84 145, 92 95 C96 72, 102 52, 98 34" stroke="#5b543a" stroke-width="3.2"/>
                     <path d="M88 175 C70 165, 58 152, 48 136" stroke="#5b543a" stroke-width="2.2"/>
                     <path d="M89 152 C108 142, 122 128, 134 110" stroke="#5b543a" stroke-width="2.2"/>
                     <path d="M88 126 C72 114, 62 100, 56 84" stroke="#5b543a" stroke-width="2"/>
-                    <!-- Hojas -->
                     <path d="M62 152 C46 148, 38 156, 48 164 C56 170, 66 164, 68 156 Z" fill="#6f6a46" fill-opacity="0.82" stroke="#4a462e" stroke-width="1"/>
                     <path d="M116 130 C130 124, 142 132, 134 142 C126 150, 114 144, 112 136 Z" fill="#6f6a46" fill-opacity="0.82" stroke="#4a462e" stroke-width="1"/>
                     <path d="M68 106 C54 98, 48 106, 56 114 C62 120, 70 116, 72 110 Z" fill="#7d754c" fill-opacity="0.8" stroke="#4a462e" stroke-width="1"/>
-                    <!-- Pétalos de rosa / flor seca prensada -->
                     <g transform="translate(98, 42) rotate(-10)">
                         <ellipse cx="0" cy="-16" rx="13" ry="18" fill="#8f4a4f" fill-opacity="0.88" stroke="#592629" stroke-width="1"/>
                         <ellipse cx="15" cy="-4" rx="14" ry="17" fill="#7d3b40" fill-opacity="0.85" stroke="#4f2023" stroke-width="1" transform="rotate(68 15 -4)"/>
@@ -961,7 +985,6 @@
                         <circle cx="-2" cy="-2" r="2" fill="#5e4014" fill-opacity="0.7"/>
                         <circle cx="2.5" cy="1.5" r="1.8" fill="#5e4014" fill-opacity="0.7"/>
                     </g>
-                    <!-- Pequeños botones secos -->
                     <circle cx="48" cy="136" r="5" fill="#94565a" stroke="#57292c" stroke-width="1"/>
                     <circle cx="134" cy="110" r="5.5" fill="#8a4d51" stroke="#57292c" stroke-width="1"/>
                     <circle cx="56" cy="84" r="4.2" fill="#b88d4a" stroke="#6e501f" stroke-width="1"/>
@@ -969,7 +992,7 @@
             </svg>
         `;
         let books = [];
-        let customData = {};
+        let customData = JSON.parse(JSON.stringify(defaultCustomData));
         let discoveredIds = [];
         let mysteryMode = true;
         let currentBookId = null;
@@ -1082,11 +1105,31 @@
                     headerData = { ...defaultHeader, ...datos.header };
                     saveHeaderToStorage();
                 }
-                if (Array.isArray(datos.books) && datos.books.length > 0) {
-                    books = datos.books;
-                    saveBooksToStorage();
-                }
-                if (datos.customData && typeof datos.customData === 'object') {
+                if (Array.isArray(datos)) {
+                    const mapped = {};
+                    datos.forEach(item => {
+                        if (!item || !item.id) return;
+                        const p = {
+                            page: item.page || `Página ${35 + (item.id * 7) % 180}`,
+                            quote: item.frase || item.quote || '',
+                            note: item.nota || item.note || '',
+                            signature: item.firma || item.signature || '',
+                            flowerImage: item.imagen || item.flowerImage || null,
+                            canvaNoteImage: item.canvaNoteImage || null
+                        };
+                        mapped[item.id] = {
+                            coverImage: item.coverImage || null,
+                            pages: [p],
+                            ...p
+                        };
+                    });
+                    customData = { ...customData, ...mapped };
+                    saveCustomDataToStorage();
+                } else if (datos.customData && typeof datos.customData === 'object') {
+                    if (Array.isArray(datos.books) && datos.books.length > 0) {
+                        books = datos.books;
+                        saveBooksToStorage();
+                    }
                     customData = { ...customData, ...datos.customData };
                     saveCustomDataToStorage();
                 } else if (!datos.books && !datos.customData) {
@@ -1094,7 +1137,7 @@
                     saveCustomDataToStorage();
                 }
             } catch (e) {
-                console.log("Sin datos.json remoto; usando almacenamiento local.");
+                console.log("Sin datos.json remoto; usando datos precargados.");
             }
         }
 
@@ -1130,9 +1173,10 @@
         function getBookData(id) {
             const base = books.find(b => b.id === id) || books[0];
             const saved = customData[id] || {};
+            const defaultQuote = preloadedQuotes[id] || `Al abrir las páginas de «${base.title}» bajo la luz temblorosa de las velas, las palabras antiguas parecen susurrar un secreto guardado solo para quienes saben leer entre líneas.`;
             const defaultPage = {
                 page: saved.page || `Página ${35 + (id * 7) % 180}`,
-                quote: saved.quote || `Al abrir las páginas de «${base.title}» bajo la luz temblorosa de las velas, las palabras antiguas parecen susurrar un secreto guardado solo para quienes saben leer entre líneas.`,
+                quote: saved.quote || defaultQuote,
                 note: saved.note || `Para Su Alteza,\n\nSi el peso de la corona se vuelve demasiado hoy, espero que al encontrar esta flor entre las páginas recuerde que no camina solo por los pasillos de este palacio.`,
                 signature: saved.signature || `— Con devoción silenciosa.`,
                 flowerImage: saved.flowerImage || null,
@@ -1153,7 +1197,6 @@
                 ...base,
                 coverImage: saved.coverImage || null,
                 pages,
-                // Compatibilidad con campos de primer nivel
                 ...pages[0]
             };
         }
@@ -1165,8 +1208,6 @@
             row1.innerHTML = '';
             row2.innerHTML = '';
             row3.innerHTML = '';
-
-            const perRow = Math.max(9, Math.ceil(books.length / 3));
 
             books.forEach((book, idx) => {
                 const isDiscovered = discoveredIds.includes(book.id);
@@ -1189,9 +1230,9 @@
                     <span class="font-cinzel text-[9px] text-[#dfbe78]/65 select-none">${book.id}</span>
                 `;
 
-                if (idx < perRow) {
+                if (idx < 8) {
                     row1.appendChild(spine);
-                } else if (idx < perRow * 2) {
+                } else if (idx < 17) {
                     row2.appendChild(spine);
                 } else {
                     row3.appendChild(spine);
@@ -1219,7 +1260,6 @@
             }
         }
 
-        // Mostrar / ocultar la flor seca o la nota sobre la frase
         function toggleOverlay(kind) {
             const el = document.getElementById(kind === 'flower' ? 'draggable-flower' : 'draggable-note');
             const btn = document.getElementById(kind === 'flower' ? 'toggle-flower-btn' : 'toggle-note-btn');
@@ -1232,7 +1272,6 @@
                 : (kind === 'flower' ? 'Ocultar flor' : 'Ocultar nota');
         }
 
-        // Hacer que un elemento (flor o nota) sea arrastrable con mouse o toque
         function makeDraggable(el) {
             if (!el) return;
             let isDragging = false;
@@ -1307,7 +1346,6 @@
                 `;
             }
 
-            // Actualizar navegación entre hojas
             const prevLabel = document.getElementById('prev-page-label');
             const nextBtn = document.getElementById('next-page-btn');
             const indicator = document.getElementById('page-indicator');
@@ -1348,12 +1386,11 @@
             }
             const data = getBookData(id);
 
-            // Página 1: Portada ocupando todo el frente
             document.getElementById('modal-book-number').textContent = id;
             document.getElementById('modal-book-title-cover').textContent = data.title;
-            document.getElementById('modal-page-number-cover').textContent = data.pages.length > 1
+            document.getElementById('modal-page-number-cover').textContent = data.author || (data.pages.length > 1
                 ? `${data.pages.length} hojas con notas`
-                : data.page;
+                : data.page);
 
             const coverContainer = document.getElementById('cover-display-container');
             if (data.coverImage) {
@@ -1364,20 +1401,19 @@
                         <div class="text-[#dfbe78] text-2xl mb-3">✦</div>
                         <p class="font-cinzel text-lg font-bold text-[#e6c98a] tracking-wider leading-snug max-w-xs">${data.title}</p>
                         <div class="w-16 h-[1px] bg-[#b89146]/60 mx-auto my-3"></div>
-                        <span class="font-serif-classic italic text-xs text-[#d1bfa1]/75">Sube una portada real en «Personalizar libro»</span>
+                        <span class="font-serif-classic italic text-xs text-[#d1bfa1]/75">${data.author || 'Sube una portada real en «Personalizar libro»'}</span>
                     </div>
                 `;
             }
 
-            // Página 2: Primera hoja interior
             renderBookInteriorPage(data, 0);
-            // Abrir siempre en la portada (Página 1)
             turnToSpread(1);
 
             const modal = document.getElementById('book-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
+
         function syncEditorDraftFromInputs() {
             if (!editorPagesDraft[editorPageIndex]) return;
             editorPagesDraft[editorPageIndex] = {
@@ -1548,7 +1584,6 @@
             customData[currentBookId] = {
                 coverImage: pendingCoverBase64,
                 pages: editorPagesDraft,
-                // Guardar copia de la hoja 1 para compatibilidad
                 page: firstPage.page || '',
                 quote: firstPage.quote || '',
                 note: firstPage.note || '',
@@ -1783,6 +1818,7 @@
                 noteBtn.textContent = 'Ocultar nota';
             }
         }
+
         async function init() {
             loadCustomData();
             await cargarDatosDesdeGitHub();
@@ -1801,24 +1837,42 @@
     </script>
 
     <script>
-        // --- PROTECCIÓN ANTI-ACCIDENTES (CELULAR) ---
+        // --- PROTECCIÓN ANTI-ACCIDENTES REAL PARA CELULAR ---
         let hayCambiosSinGuardar = false;
 
-        // Detecta cuando escribes o cambias algo en cualquier campo del Modo Autor
+        function activarEscudoAtras() {
+            if (!hayCambiosSinGuardar) {
+                hayCambiosSinGuardar = true;
+                try { history.pushState({ protegido: true }, ''); } catch (_) {}
+            }
+        }
+
         document.addEventListener('input', (e) => {
             if (e.target.matches('#editor-modal input, #editor-modal textarea, #editor-modal select, #add-book-modal input, #add-book-modal select, #header-editor-modal input, #header-editor-modal textarea')) {
-                hayCambiosSinGuardar = true;
+                activarEscudoAtras();
             }
         });
 
-        // También marca cambios si subes o quitas una imagen en el editor
         document.addEventListener('change', (e) => {
             if (e.target.matches('#editor-modal input[type="file"]')) {
-                hayCambiosSinGuardar = true;
+                activarEscudoAtras();
             }
         });
 
-        // Cuando guardas o exportas, se apaga la alerta
+        // Intercepta el botón o gesto "atrás" del celular
+        window.addEventListener('popstate', () => {
+            if (hayCambiosSinGuardar) {
+                const salir = confirm('Tienes cambios sin guardar. ¿Seguro que quieres salir y perderlos?');
+                if (!salir) {
+                    try { history.pushState({ protegido: true }, ''); } catch (_) {}
+                } else {
+                    hayCambiosSinGuardar = false;
+                    history.back();
+                }
+            }
+        });
+
+        // Apaga la alerta cuando guardas o exportas
         document.addEventListener('click', (e) => {
             const btn = e.target.closest('button');
             if (!btn) return;
@@ -1828,7 +1882,7 @@
             }
         });
 
-        // Aviso antes de salir o recargar la página si hay cambios sin guardar
+        // Aviso al recargar o cerrar la pestaña
         window.addEventListener('beforeunload', (e) => {
             if (hayCambiosSinGuardar) {
                 e.preventDefault();
